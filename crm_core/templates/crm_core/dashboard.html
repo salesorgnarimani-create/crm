@@ -1,0 +1,549 @@
+{% load jalali_tags %}
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>داشبورد مدیریت CRM</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Tahoma', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        /* منوی اصلی */
+        .navbar {
+            background: white;
+            border-radius: 10px;
+            padding: 15px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1a73e8;
+        }
+        .nav-menu {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .nav-item {
+            position: relative;
+        }
+        .nav-link {
+            background: none;
+            border: none;
+            color: #5f6368;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .nav-link:hover {
+            background: #f0f2f5;
+            color: #1a73e8;
+        }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background: white;
+            min-width: 180px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            z-index: 1;
+            top: 100%;
+            right: 0;
+        }
+        .nav-item:hover .dropdown-content {
+            display: block;
+        }
+        .dropdown-content a {
+            display: block;
+            padding: 10px 15px;
+            text-decoration: none;
+            color: #5f6368;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .dropdown-content a:hover {
+            background: #f0f2f5;
+            color: #1a73e8;
+        }
+        
+        /* کارت‌های KPI */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .kpi-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .kpi-title {
+            font-size: 14px;
+            color: #5f6368;
+            margin-bottom: 10px;
+        }
+        .kpi-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1a73e8;
+        }
+        .kpi-unit {
+            font-size: 14px;
+            color: #5f6368;
+            margin-right: 5px;
+        }
+        
+        /* دکمه ثبت سریع */
+        .quick-add {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .quick-add h3 {
+            margin-bottom: 15px;
+            color: #202124;
+        }
+        .quick-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: #1557b0;
+        }
+        .btn-secondary {
+            background: #5f6368;
+        }
+        .btn-secondary:hover {
+            background: #3c4043;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .chart-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .chart-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #202124;
+            border-bottom: 2px solid #1a73e8;
+            padding-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #5f6368;
+        }
+        .progress-bar {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background-color: #1a73e8;
+            color: white;
+            padding: 5px;
+            text-align: center;
+            font-size: 12px;
+            border-radius: 10px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-high { background-color: #fce8e6; color: #c5221f; }
+        .status-medium { background-color: #fef7e0; color: #e37400; }
+        .status-low { background-color: #e6f4ea; color: #137333; }
+        
+        @media (max-width: 768px) {
+            .charts-grid { grid-template-columns: 1fr; }
+            .navbar { flex-direction: column; gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- منوی اصلی -->
+        <div class="navbar">
+            <div class="logo">📊 سیستم مدیریت CRM</div>
+            <div class="nav-menu">
+                <div class="nav-item">
+                    <button class="nav-link">🎯 سرنخ‌ها</button>
+                    <div class="dropdown-content">
+                        <a href="/admin/crm_core/lead/add/">➕ ثبت سرنخ جدید</a>
+                        <a href="/admin/crm_core/lead/">📋 لیست سرنخ‌ها</a>
+                    </div>
+                </div>
+                <div class="nav-item">
+                    <button class="nav-link">👥 مشتریان</button>
+                    <div class="dropdown-content">
+                        <a href="/admin/crm_core/customer/add/">➕ ثبت مشتری جدید</a>
+                        <a href="/admin/crm_core/customer/">📋 لیست مشتریان</a>
+                    </div>
+                </div>
+                <div class="nav-item">
+                    <button class="nav-link">💼 فرصت‌ها</button>
+                    <div class="dropdown-content">
+                        <a href="/admin/crm_core/opportunity/add/">➕ ثبت فرصت جدید</a>
+                        <a href="/admin/crm_core/opportunity/">📋 لیست فرصت‌ها</a>
+                    </div>
+                </div>
+                <div class="nav-item">
+                    <button class="nav-link">📋 پروژه‌ها</button>
+                    <div class="dropdown-content">
+                        <a href="/admin/crm_core/project/add/">➕ ثبت پروژه جدید</a>
+                        <a href="/admin/crm_core/project/">📋 لیست پروژه‌ها</a>
+                    </div>
+                </div>
+                <div class="nav-item">
+                    <button class="nav-link">🎫 تیکت‌ها</button>
+                    <div class="dropdown-content">
+                        <a href="/admin/crm_core/ticket/add/">➕ ثبت تیکت جدید</a>
+                        <a href="/admin/crm_core/ticket/">📋 لیست تیکت‌ها</a>
+                    </div>
+                </div>
+                <div class="nav-item">
+                    <button class="nav-link">💰 فاکتورها</button>
+                    <div class="dropdown-content">
+                        <a href="/admin/crm_core/invoice/add/">➕ ثبت فاکتور جدید</a>
+                        <a href="/admin/crm_core/invoice/">📋 لیست فاکتورها</a>
+                    </div>
+                </div>
+                <div class="nav-item">
+                    <a href="/admin/" class="nav-link" style="text-decoration: none;">⚙️ پنل مدیریت</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- دکمه‌های ثبت سریع -->
+        <div class="quick-add">
+            <h3>➕ ثبت سریع</h3>
+            <div class="quick-buttons">
+                <a href="/admin/crm_core/lead/add/" class="btn">🎯 سرنخ جدید</a>
+                <a href="/admin/crm_core/customer/add/" class="btn">👥 مشتری جدید</a>
+                <a href="/admin/crm_core/opportunity/add/" class="btn">💼 فرصت جدید</a>
+                <a href="/admin/crm_core/project/add/" class="btn">📋 پروژه جدید</a>
+                <a href="/admin/crm_core/ticket/add/" class="btn">🎫 تیکت جدید</a>
+                <a href="/admin/crm_core/invoice/add/" class="btn">💰 فاکتور جدید</a>
+            </div>
+        </div>
+        
+        <h1>📊 داشبورد مدیریت CRM</h1>
+        
+        <!-- کارت‌های KPI -->
+        <div class="kpi-grid">
+            <div class="kpi-card" onclick="location.href='/admin/crm_core/lead/'">
+                <div class="kpi-title">🎯 تعداد سرنخ‌ها (Leads)</div>
+                <div class="kpi-value">{{ total_leads }}</div>
+            </div>
+            
+            <div class="kpi-card" onclick="location.href='/admin/crm_core/customer/'">
+                <div class="kpi-title">👥 تعداد مشتریان (Customers)</div>
+                <div class="kpi-value">{{ total_customers }}</div>
+            </div>
+            
+            <div class="kpi-card" onclick="location.href='/admin/crm_core/opportunity/'">
+                <div class="kpi-title">💼 فرصت‌های فروش</div>
+                <div class="kpi-value">{{ total_opportunities }}</div>
+            </div>
+            
+            <div class="kpi-card" onclick="location.href='/admin/crm_core/project/'">
+                <div class="kpi-title">📋 پروژه‌های جاری</div>
+                <div class="kpi-value">{{ total_projects }}</div>
+            </div>
+            
+            <div class="kpi-card" onclick="location.href='/admin/crm_core/ticket/'">
+                <div class="kpi-title">🎫 تیکت‌های باز</div>
+                <div class="kpi-value">{{ open_tickets }}</div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-title">💰 فروش کل</div>
+                <div class="kpi-value">{{ total_sales|floatformat:0|default:"0" }}</div>
+                <div class="kpi-unit">تومان</div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-title">💵 دریافتی کل</div>
+                <div class="kpi-value">{{ total_received|floatformat:0|default:"0" }}</div>
+                <div class="kpi-unit">تومان</div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-title">📊 مانده کل</div>
+                <div class="kpi-value">{{ total_remaining|floatformat:0|default:"0" }}</div>
+                <div class="kpi-unit">تومان</div>
+            </div>
+        </div>
+        
+        <!-- نمودارها و جداول -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-title">وضعیت سرنخ‌ها</div>
+                <table>
+                    <thead>
+                        <tr><th>وضعیت</th><th>تعداد</th><th>درصد</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in leads_by_status %}
+                        <tr>
+                            <td>{{ item.status }}</td>
+                            <td>{{ item.count }}</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: {% widthratio item.count total_leads 100 %}%">
+                                        {% widthratio item.count total_leads 100 %}%
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3">داده‌ای وجود ندارد</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-title">مراحل فرصت‌های فروش</div>
+                <table>
+                    <thead>
+                        <tr><th>مرحله</th><th>تعداد</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in opportunities_by_stage %}
+                        <tr>
+                            <td>{{ item.stage }}</td>
+                            <td>{{ item.count }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2">داده‌ای وجود ندارد</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-title">وضعیت پروژه‌ها</div>
+                <table>
+                    <thead>
+                        <tr><th>وضعیت</th><th>تعداد</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in projects_by_status %}
+                        <tr>
+                            <td>{{ item.status }}</td>
+                            <td>{{ item.count }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2">داده‌ای وجود ندارد</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-title">اولویت تیکت‌های پشتیبانی</div>
+                <table>
+                    <thead>
+                        <tr><th>اولویت</th><th>تعداد</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in tickets_by_priority %}
+                        <tr>
+                            <td>
+                                <span class="status-badge 
+                                    {% if item.priority == 'بحرانی' or item.priority == 'بالا' %}status-high
+                                    {% elif item.priority == 'متوسط' %}status-medium
+                                    {% else %}status-low{% endif %}">
+                                    {{ item.priority }}
+                                </span>
+                            </td>
+                            <td>{{ item.count }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2">داده‌ای وجود ندارد</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-title">فروش ماهانه (6 ماه اخیر)</div>
+                <table>
+                    <thead>
+                        <tr><th>ماه</th><th>مبلغ فروش (تومان)</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in monthly_sales %}
+                        <tr>
+                            <td>{{ item.month }}</td>
+                            <td>{{ item.total|floatformat:0|default:"0" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2">داده‌ای وجود ندارد</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+<!-- دکمه‌های خروجی -->
+<div class="quick-add" style="background: #e8f0fe;">
+    <h3>📄 خروجی گزارش</h3>
+    <div class="quick-buttons">
+        <button onclick="window.print()" class="btn btn-secondary">🖨️ چاپ مستقیم</button>
+        <button onclick="generatePDF()" class="btn">📑 دریافت PDF</button>
+        <button onclick="exportToExcel()" class="btn btn-secondary">📊 خروجی Excel</button>
+    </div>
+</div>
+
+<!-- اسکریپت برای PDF و Excel -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<script>
+function generatePDF() {
+    const element = document.querySelector('.container');
+    
+    // تاریخ شمسی برای نام فایل
+    const today = new Date();
+    const persianDate = new Intl.DateTimeFormat('fa-IR', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    }).format(today);
+    
+    const opt = {
+        margin: [0.5, 0.5, 0.5, 0.5],
+        filename: `گزارش_CRM_${persianDate}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, letterRendering: true },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+    };
+    html2pdf().set(opt).from(element).save();
+}
+
+function exportToExcel() {
+    // جمع‌آوری داده‌ها از جدول‌های صفحه
+    const tables = document.querySelectorAll('.chart-card table');
+    const data = [];
+    
+    // اضافه کردن عنوان گزارش
+    data.push(['گزارش جامع CRM']);
+    data.push([`تاریخ تولید: ${new Date().toLocaleDateString('fa-IR')}`]);
+    data.push([]); // خط خالی
+    
+    // استخراج داده از هر جدول
+    tables.forEach((table, index) => {
+        // پیدا کردن عنوان جدول
+        const chartCard = table.closest('.chart-card');
+        const title = chartCard ? chartCard.querySelector('.chart-title')?.innerText || `جدول ${index + 1}` : `جدول ${index + 1}`;
+        data.push([title]);
+        
+        // استخراج هدرها
+        const headers = [];
+        const headerCells = table.querySelectorAll('thead th');
+        headerCells.forEach(th => headers.push(th.innerText));
+        data.push(headers);
+        
+        // استخراج ردیف‌ها
+        const rows = table.querySelectorAll('tbody tr');
+        rows.forEach(row => {
+            const rowData = [];
+            const cells = row.querySelectorAll('td');
+            cells.forEach(cell => {
+                // حذف المان‌های اضافی مثل progress-bar
+                let text = cell.innerText.trim();
+                if (text === '') {
+                    const progressFill = cell.querySelector('.progress-fill');
+                    if (progressFill) text = progressFill.innerText.trim();
+                }
+                rowData.push(text);
+            });
+            if (rowData.length > 0 && rowData.some(cell => cell !== '')) {
+                data.push(rowData);
+            }
+        });
+        data.push([]); // خط خالی بین جداول
+    });
+    
+    // اضافه کردن خلاصه KPIها
+    data.push(['خلاصه KPIها']);
+    const kpiCards = document.querySelectorAll('.kpi-card');
+    const kpiData = [['شاخص', 'مقدار']];
+    kpiCards.forEach(card => {
+        const title = card.querySelector('.kpi-title')?.innerText || '';
+        const value = card.querySelector('.kpi-value')?.innerText || '0';
+        const unit = card.querySelector('.kpi-unit')?.innerText || '';
+        kpiData.push([title, `${value} ${unit}`]);
+    });
+    data.push(...kpiData);
+    
+    // ایجاد و دانلود فایل Excel
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'CRM_Report');
+    
+    const today = new Date();
+    const fileName = `CRM_Report_${today.getFullYear()}-${today.getMonth()+1}-${today.getDate()}.xlsx`;
+    XLSX.writeFile(wb, fileName);
+}
+</script>
